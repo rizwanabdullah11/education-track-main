@@ -8,15 +8,6 @@
   padding: 40px;
 }
 
-.camera-card video {
-  width: 100%;
-  max-width: 500px;
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
-  margin-bottom: 24px;
-  border: 4px solid var(--border-color);
-}
-
 .camera-controls {
   display: flex;
   gap: 12px;
@@ -90,4 +81,41 @@
   font-weight: 600;
   background: var(--bg-gradient);
   color: white;
+}
+
+.upload-box {
+  margin-bottom: 18px;
+}
+
+.attendance-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(110px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-box strong {
+  font-size: 1.4rem;
+}
+
+.stat-box span {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.admin-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
 }
