@@ -24,10 +24,12 @@ function Login() {
 
       login({
         id: user.id,
+        username: user.username || '',
         name: user.name,
         email: user.email,
         role: user.role,
         department: user.department || '',
+        rollNumber: user.rollNumber || '',
         semester: user.semester || 1
       })
       navigate('/dashboard')
