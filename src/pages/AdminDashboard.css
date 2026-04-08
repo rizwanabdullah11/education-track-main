@@ -80,3 +80,38 @@
   background: var(--bg-gradient);
   color: white;
 }
+
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.student-box {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.student-box:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.student-box-active {
+  border-color: var(--primary-color);
+  background: rgba(102, 126, 234, 0.08);
+}
+
+.student-box span {
+  color: var(--text-secondary);
+  font-size: 14px;
+}

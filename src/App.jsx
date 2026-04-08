@@ -8,6 +8,7 @@ import UploadCV from './pages/UploadCV'
 import Profile from './pages/Profile'
 import Attendance from './pages/Attendance'
 import AdminDashboard from './pages/AdminDashboard'
+import AdminAttendanceDetail from './pages/AdminAttendanceDetail'
 import Settings from './pages/Settings'
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
         <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
         <Route path="/attendance" element={user ? <Attendance /> : <Navigate to="/login" />} />
         <Route path="/admin" element={user?.role === 'admin' ? <AdminDashboard /> : <Navigate to="/dashboard" />} />
+        <Route path="/admin/attendance/:studentId" element={user?.role === 'admin' ? <AdminAttendanceDetail /> : <Navigate to="/dashboard" />} />
         <Route path="/settings" element={user ? <Settings /> : <Navigate to="/login" />} />
         <Route path="/" element={<Navigate to="/dashboard" />} />
       </Routes>
