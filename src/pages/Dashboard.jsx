@@ -9,6 +9,13 @@ function Dashboard() {
   const [recommendations, setRecommendations] = useState({ jobs: [], courses: [], careerPaths: [] })
   const [attendance, setAttendance] = useState([])
   const { user } = useAuthStore()
+  const presentCount = attendance.filter((item) => item.status === 'present').length
+  const absentCount = attendance.filter((item) => item.status === 'absent').length
+  const attendanceRate = attendance.length > 0 ? Math.round((presentCount / attendance.length) * 100) : 0
+  const recentAttendance = attendance
+    .slice()
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+    .slice(0, 5)
 
   useEffect(() => {
     fetchRecommendations()
@@ -118,23 +125,45 @@ function Dashboard() {
 
           <div className="card stats-card">
             <h3><FiCalendar /> Attendance Summary</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginTop: '16px' }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '2rem', fontWeight: '700' }}>{attendance.length}</div>
-                <div style={{ fontSize: '0.85rem', opacity: '0.9' }}>Total Days</div>
+            <div className="attendance-summary-grid">
+              <div className="attendance-stat">
+                <div className="attendance-value">{attendance.length}</div>
+                <div className="attendance-label">Total Days</div>
               </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '2rem', fontWeight: '700' }}>
-                  {attendance.filter(a => a.status === 'present').length}
+              <div className="attendance-stat">
+                <div className="attendance-value">{presentCount}</div>
+                <div className="attendance-label">Present</div>
+              </div>
+              <div className="attendance-stat">
+                <div className="attendance-value">{absentCount}</div>
+                <div className="attendance-label">Absent</div>
+              </div>
+            </div>
+
+            <div className="attendance-progress">
+              <div className="attendance-progress-head">
+                <span>Attendance Rate</span>
+                <strong>{attendanceRate}%</strong>
+              </div>
+              <div className="attendance-progress-track">
+                <div className="attendance-progress-fill" style={{ width: `${attendanceRate}%` }} />
+              </div>
+            </div>
+
+            <div className="attendance-recent">
+              <h4>Recent Records</h4>
+              {recentAttendance.length > 0 ? (
+                <div className="attendance-recent-list">
+                  {recentAttendance.map((record) => (
+                    <div key={record.id} className="attendance-recent-item">
+                      <span>{record.date}</span>
+                      <span className={`attendance-badge attendance-${record.status}`}>{record.status}</span>
+                    </div>
+                  ))}
                 </div>
-                <div style={{ fontSize: '0.85rem', opacity: '0.9' }}>Present</div>
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '2rem', fontWeight: '700' }}>
-                  {attendance.filter(a => a.status === 'absent').length}
-                </div>
-                <div style={{ fontSize: '0.85rem', opacity: '0.9' }}>Absent</div>
-              </div>
+              ) : (
+                <p className="attendance-empty">No attendance records yet.</p>
+              )}
             </div>
           </div>
         </div>
