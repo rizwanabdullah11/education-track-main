@@ -10,6 +10,7 @@ import Attendance from './pages/Attendance'
 import AdminDashboard from './pages/AdminDashboard'
 import AdminAttendanceDetail from './pages/AdminAttendanceDetail'
 import Settings from './pages/Settings'
+import AttendanceDetails from './pages/AttendanceDetails'
 
 function App() {
   const { user } = useAuthStore()
@@ -23,6 +24,7 @@ function App() {
         <Route path="/upload-cv" element={user ? <UploadCV /> : <Navigate to="/login" />} />
         <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
         <Route path="/attendance" element={user ? <Attendance /> : <Navigate to="/login" />} />
+        <Route path="/attendance-details" element={user ? <AttendanceDetails /> : <Navigate to="/login" />} />
         <Route path="/admin" element={user?.role === 'admin' ? <AdminDashboard /> : <Navigate to="/dashboard" />} />
         <Route path="/admin/attendance/:studentId" element={user?.role === 'admin' ? <AdminAttendanceDetail /> : <Navigate to="/dashboard" />} />
         <Route path="/settings" element={user ? <Settings /> : <Navigate to="/login" />} />

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react'
 import { FiBriefcase, FiBook, FiTrendingUp, FiCalendar } from 'react-icons/fi'
 import { useNavigate } from 'react-router-dom'
@@ -75,7 +76,7 @@ function Dashboard() {
       navigate('/admin')
       return
     }
-    navigate('/attendance')
+    navigate('/attendance-details')
   }
 
   return (
@@ -83,7 +84,7 @@ function Dashboard() {
       <Navbar />
       <div className="container">
         <h1>Dashboard</h1>
-        
+
         <div className="dashboard-grid">
           <div className="card">
             <h3><FiBriefcase /> Job Recommendations</h3>
@@ -139,7 +140,7 @@ function Dashboard() {
             )}
           </div>
 
-          <div className="card stats-card interactive-card" onClick={openAttendanceDetail} role="button" tabIndex={0}>
+          <div className="card stats-card">
             <h3><FiCalendar /> Attendance Summary</h3>
             <div className="attendance-summary-grid">
               <div className="attendance-stat">
@@ -183,7 +184,16 @@ function Dashboard() {
                 <p className="attendance-empty">No attendance records yet.</p>
               )}
             </div>
-            <p className="attendance-open-hint">Click to open detailed attendance page</p>
+            
+            <div style={{ marginTop: '20px', textAlign: 'center' }}>
+              <button 
+                className="btn btn-primary" 
+                onClick={openAttendanceDetail}
+                style={{ width: '100%', padding: '10px' }}
+              >
+                View Detailed Attendance
+              </button>
+            </div>
           </div>
         </div>
       </div>
