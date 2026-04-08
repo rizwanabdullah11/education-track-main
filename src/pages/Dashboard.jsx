@@ -1,21 +1,25 @@
 import React, { useEffect, useState } from 'react'
 import { FiBriefcase, FiBook, FiTrendingUp, FiCalendar } from 'react-icons/fi'
+import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import { asyncStorage, STORES } from '../utils/asyncStorage'
 import { useAuthStore } from '../store/authStore'
 import './Dashboard.css'
 
 function Dashboard() {
+  const navigate = useNavigate()
   const [recommendations, setRecommendations] = useState({ jobs: [], courses: [], careerPaths: [] })
   const [attendance, setAttendance] = useState([])
   const { user } = useAuthStore()
+  const isAdmin = user?.role === 'admin'
   const presentCount = attendance.filter((item) => item.status === 'present').length
   const absentCount = attendance.filter((item) => item.status === 'absent').length
   const attendanceRate = attendance.length > 0 ? Math.round((presentCount / attendance.length) * 100) : 0
+  const totalStudentsMarked = new Set(attendance.map((item) => item.userId)).size
   const recentAttendance = attendance
     .slice()
     .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-    .slice(0, 5)
+    .slice(0, 2)
 
   useEffect(() => {
     fetchRecommendations()
@@ -55,11 +59,23 @@ function Dashboard() {
   const fetchAttendance = async () => {
     try {
       const allAttendance = await asyncStorage.getAll(STORES.ATTENDANCE)
-      const userAttendance = allAttendance.filter(a => a.userId === user?.id)
-      setAttendance(userAttendance)
+      if (isAdmin) {
+        setAttendance(allAttendance)
+      } else {
+        const userAttendance = allAttendance.filter((item) => item.userId === user?.id)
+        setAttendance(userAttendance)
+      }
     } catch (err) {
       console.error('Failed to fetch attendance', err)
     }
+  }
+
+  const openAttendanceDetail = () => {
+    if (isAdmin) {
+      navigate('/admin')
+      return
+    }
+    navigate('/attendance')
   }
 
   return (
@@ -123,20 +139,20 @@ function Dashboard() {
             )}
           </div>
 
-          <div className="card stats-card">
+          <div className="card stats-card interactive-card" onClick={openAttendanceDetail} role="button" tabIndex={0}>
             <h3><FiCalendar /> Attendance Summary</h3>
             <div className="attendance-summary-grid">
               <div className="attendance-stat">
-                <div className="attendance-value">{attendance.length}</div>
-                <div className="attendance-label">Total Days</div>
+                <div className="attendance-value">{isAdmin ? totalStudentsMarked : attendance.length}</div>
+                <div className="attendance-label">{isAdmin ? 'Students Marked' : 'Total Days'}</div>
               </div>
               <div className="attendance-stat">
                 <div className="attendance-value">{presentCount}</div>
-                <div className="attendance-label">Present</div>
+                <div className="attendance-label">{isAdmin ? 'Total Present' : 'Present'}</div>
               </div>
               <div className="attendance-stat">
                 <div className="attendance-value">{absentCount}</div>
-                <div className="attendance-label">Absent</div>
+                <div className="attendance-label">{isAdmin ? 'Total Absent' : 'Absent'}</div>
               </div>
             </div>
 
@@ -156,7 +172,9 @@ function Dashboard() {
                 <div className="attendance-recent-list">
                   {recentAttendance.map((record) => (
                     <div key={record.id} className="attendance-recent-item">
-                      <span>{record.date}</span>
+                      <span>
+                        {isAdmin ? `${record.name} - ${record.date}` : record.date}
+                      </span>
                       <span className={`attendance-badge attendance-${record.status}`}>{record.status}</span>
                     </div>
                   ))}
@@ -165,6 +183,7 @@ function Dashboard() {
                 <p className="attendance-empty">No attendance records yet.</p>
               )}
             </div>
+            <p className="attendance-open-hint">Click to open detailed attendance page</p>
           </div>
         </div>
       </div>

@@ -176,6 +176,16 @@
   font-size: 0.85rem;
 }
 
+.interactive-card {
+  cursor: pointer;
+}
+
+.attendance-open-hint {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
 @media (max-width: 768px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
