@@ -9,7 +9,6 @@ import './Dashboard.css'
 
 function Dashboard() {
   const navigate = useNavigate()
-  const [recommendations, setRecommendations] = useState({ jobs: [], courses: [], careerPaths: [] })
   const [attendance, setAttendance] = useState([])
   const { user } = useAuthStore()
   const isAdmin = user?.role === 'admin'
@@ -23,39 +22,8 @@ function Dashboard() {
     .slice(0, 2)
 
   useEffect(() => {
-    fetchRecommendations()
     fetchAttendance()
   }, [])
-
-  const fetchRecommendations = async () => {
-    try {
-      const data = await asyncStorage.get(STORES.RECOMMENDATIONS, user?.id)
-      if (data) {
-        setRecommendations(data)
-      } else {
-        // Set default recommendations
-        const defaultRecs = {
-          userId: user?.id,
-          jobs: [
-            { title: 'Software Engineer', company: 'Tech Corp', link: '#' },
-            { title: 'Frontend Developer', company: 'Web Solutions', link: '#' }
-          ],
-          courses: [
-            { title: 'React Mastery', provider: 'Udemy', link: '#' },
-            { title: 'JavaScript Complete', provider: 'Coursera', link: '#' }
-          ],
-          careerPaths: [
-            { title: 'Full Stack Developer', description: 'Build complete web apps' },
-            { title: 'Frontend Specialist', description: 'Master UI/UX development' }
-          ]
-        }
-        await asyncStorage.add(STORES.RECOMMENDATIONS, defaultRecs)
-        setRecommendations(defaultRecs)
-      }
-    } catch (err) {
-      console.error('Failed to fetch recommendations', err)
-    }
-  }
 
   const fetchAttendance = async () => {
     try {
@@ -85,74 +53,37 @@ function Dashboard() {
       <div className="container">
         <h1>Dashboard</h1>
 
+        <div className="hero-cards-container">
+          <div className="hero-card hero-card-bg-1 interactive-card" onClick={() => navigate('/courses')}>
+            <div className="hero-icon-wrapper">
+              <FiBook />
+            </div>
+            <div className="hero-content">
+              <h2>{isAdmin ? 'Manage Curriculum' : 'My Courses'}</h2>
+              <p>{isAdmin ? 'Review all department courses' : 'View your enrolled curriculum'}</p>
+            </div>
+            <div className="hero-stats">
+              <span className="hero-stat">{isAdmin ? 'All Depts' : '6 Active Courses'}</span>
+              <span className="hero-stat">{isAdmin ? '8 Semesters' : `Sem ${user?.semester || 1}`}</span>
+            </div>
+          </div>
+
+          <div className="hero-card hero-card-bg-2 interactive-card" onClick={() => navigate('/results')}>
+            <div className="hero-icon-wrapper">
+              <FiAward />
+            </div>
+            <div className="hero-content">
+              <h2>{isAdmin ? 'Manage Results' : 'Academic Results'}</h2>
+              <p>{isAdmin ? 'Manage CGPA and student progress' : 'Track your grades and progress'}</p>
+            </div>
+            <div className="hero-stats">
+              <span className="hero-stat">{isAdmin ? 'All Students' : 'CGPA: 3.8'}</span>
+              <span className="hero-stat">{isAdmin ? 'Analytics Active' : 'Top 10%'}</span>
+            </div>
+          </div>
+        </div>
+
         <div className="dashboard-grid">
-          <div className="card" onClick={() => navigate('/courses')} style={{ cursor: 'pointer' }}>
-            <h3><FiBook /> My Courses</h3>
-            <p style={{ textAlign: 'center', padding: '20px' }}>
-              📚 Click to view your enrolled courses and progress.
-            </p>
-          </div>
-
-          <div className="card" onClick={() => navigate('/results')} style={{ cursor: 'pointer' }}>
-            <h3><FiAward /> Academic Results</h3>
-            <p style={{ textAlign: 'center', padding: '20px' }}>
-              🎓 Click to view your latest grades and GPA.
-            </p>
-          </div>
-
-          <div className="card">
-            <h3><FiBriefcase /> Job Recommendations</h3>
-            {recommendations.jobs.length > 0 ? (
-              <ul>
-                {recommendations.jobs.map((job, i) => (
-                  <li key={i}>
-                    <strong>{job.title}</strong> at {job.company}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p style={{ textAlign: 'center', padding: '20px' }}>
-                📄 Complete your profile to get personalized job recommendations
-              </p>
-            )}
-          </div>
-
-          <div className="card">
-            <h3><FiBook /> Course Recommendations</h3>
-            {recommendations.courses.length > 0 ? (
-              <ul>
-                {recommendations.courses.map((course, i) => (
-                  <li key={i}>
-                    <strong>{course.title}</strong> by {course.provider}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p style={{ textAlign: 'center', padding: '20px' }}>
-                🎓 Complete your profile to get tailored course suggestions
-              </p>
-            )}
-          </div>
-
-          <div className="card">
-            <h3><FiTrendingUp /> Career Paths</h3>
-            {recommendations.careerPaths.length > 0 ? (
-              <ul>
-                {recommendations.careerPaths.map((path, i) => (
-                  <li key={i}>
-                    <strong>{path.title}</strong>
-                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                      {path.description}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p style={{ textAlign: 'center', padding: '20px' }}>
-                🚀 Build your profile to discover exciting career paths
-              </p>
-            )}
-          </div>
 
           <div className="card stats-card">
             <h3><FiCalendar /> Attendance Summary</h3>

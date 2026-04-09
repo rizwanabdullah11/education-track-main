@@ -1,8 +1,90 @@
+.hero-cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 30px;
+  color: white;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 200px;
+}
+
+.hero-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+}
+
+.hero-card-bg-1 {
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+}
+
+.hero-card-bg-2 {
+  background: linear-gradient(135deg, #14b8a6 0%, #0ea5e9 100%);
+}
+
+.hero-icon-wrapper {
+  position: absolute;
+  right: -25px;
+  bottom: -25px;
+  opacity: 0.15;
+  transition: transform 0.3s ease;
+}
+
+.hero-card:hover .hero-icon-wrapper {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.hero-icon-wrapper svg {
+  width: 140px;
+  height: 140px;
+  color: white;
+}
+
+.hero-content h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hero-content p {
+  margin: 8px 0 0 0;
+  font-size: 1.05rem;
+  opacity: 0.9;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.hero-stat {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 24px;
-  margin-top: 30px;
+  margin-top: 24px;
 }
 
 .dashboard-grid .card {
@@ -80,11 +162,34 @@
 }
 
 .attendance-stat {
-  background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 14px 10px;
   text-align: center;
+}
+
+.attendance-stat:nth-child(1) {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.05));
+  border-color: rgba(59, 130, 246, 0.2);
+}
+.attendance-stat:nth-child(1) .attendance-value {
+  color: #3b82f6;
+}
+
+.attendance-stat:nth-child(2) {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05));
+  border-color: rgba(16, 185, 129, 0.2);
+}
+.attendance-stat:nth-child(2) .attendance-value {
+  color: #10b981;
+}
+
+.attendance-stat:nth-child(3) {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05));
+  border-color: rgba(239, 68, 68, 0.2);
+}
+.attendance-stat:nth-child(3) .attendance-value {
+  color: #ef4444;
 }
 
 .attendance-value {
