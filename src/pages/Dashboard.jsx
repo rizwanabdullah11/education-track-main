@@ -83,7 +83,7 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="dashboard-grid">
+        <div className="dashboard-bottom-row">
 
           <div className="card stats-card">
             <h3><FiCalendar /> Attendance Summary</h3>
