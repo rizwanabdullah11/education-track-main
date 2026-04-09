@@ -20,11 +20,19 @@ function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('')
     try {
-      const existingUser = await asyncStorage.getByIndex(STORES.USERS, 'email', formData.email)
-      
-      if (existingUser) {
+      // Check for duplicate email
+      const existingEmail = await asyncStorage.getByIndex(STORES.USERS, 'email', formData.email.trim())
+      if (existingEmail) {
         setError('Email already registered')
+        return
+      }
+
+      // Check for duplicate username
+      const existingUsername = await asyncStorage.getByIndex(STORES.USERS, 'username', formData.username.trim())
+      if (existingUsername) {
+        setError('Username already taken')
         return
       }
 
@@ -47,7 +55,12 @@ function Register() {
       await asyncStorage.add(STORES.USERS, payload)
       navigate('/login')
     } catch (err) {
-      setError('Registration failed')
+      const msg = err?.message || ''
+      if (msg.includes('unique') || msg.includes('already exists') || err?.name === 'ConstraintError') {
+        setError('Username or email already registered')
+      } else {
+        setError('Registration failed. Please try again.')
+      }
     }
   }
 

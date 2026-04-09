@@ -1,6 +1,6 @@
 // IndexedDB wrapper for async storage
 const DB_NAME = 'FutureTrackDB'
-const DB_VERSION = 2
+const DB_VERSION = 3
 
 const STORES = {
   USERS: 'users',
@@ -31,11 +31,13 @@ const initDB = () => {
     request.onupgradeneeded = (event) => {
       const database = event.target.result
 
-      // Create object stores
-      if (!database.objectStoreNames.contains(STORES.USERS)) {
-        const userStore = database.createObjectStore(STORES.USERS, { keyPath: 'id', autoIncrement: true })
-        userStore.createIndex('email', 'email', { unique: true })
+      // Drop and recreate users store to ensure clean indexes
+      if (database.objectStoreNames.contains(STORES.USERS)) {
+        database.deleteObjectStore(STORES.USERS)
       }
+      const userStore = database.createObjectStore(STORES.USERS, { keyPath: 'id', autoIncrement: true })
+      userStore.createIndex('email', 'email', { unique: true })
+      userStore.createIndex('username', 'username', { unique: true })
 
       if (!database.objectStoreNames.contains(STORES.PROFILES)) {
         database.createObjectStore(STORES.PROFILES, { keyPath: 'userId' })
@@ -72,7 +74,12 @@ export const asyncStorage = {
       const request = store.add(data)
 
       request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
+      request.onerror = (e) => {
+        e.preventDefault() // prevent transaction abort from propagating
+        reject(request.error)
+      }
+      transaction.onerror = () => reject(transaction.error)
+      transaction.onabort = () => reject(transaction.error || new Error('Transaction aborted'))
     })
   },
 
@@ -85,6 +92,7 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
     })
   },
 
@@ -97,6 +105,7 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
     })
   },
 
@@ -109,6 +118,8 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
+      transaction.onabort = () => reject(transaction.error || new Error('Transaction aborted'))
     })
   },
 
@@ -121,6 +132,7 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve()
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
     })
   },
 
@@ -134,6 +146,7 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
     })
   }
 }
