@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react'
-import { FiBriefcase, FiBook, FiTrendingUp, FiCalendar } from 'react-icons/fi'
+import { FiBriefcase, FiBook, FiTrendingUp, FiCalendar, FiAward } from 'react-icons/fi'
 import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import { asyncStorage, STORES } from '../utils/asyncStorage'
@@ -86,6 +86,20 @@ function Dashboard() {
         <h1>Dashboard</h1>
 
         <div className="dashboard-grid">
+          <div className="card" onClick={() => navigate('/courses')} style={{ cursor: 'pointer' }}>
+            <h3><FiBook /> My Courses</h3>
+            <p style={{ textAlign: 'center', padding: '20px' }}>
+              📚 Click to view your enrolled courses and progress.
+            </p>
+          </div>
+
+          <div className="card" onClick={() => navigate('/results')} style={{ cursor: 'pointer' }}>
+            <h3><FiAward /> Academic Results</h3>
+            <p style={{ textAlign: 'center', padding: '20px' }}>
+              🎓 Click to view your latest grades and GPA.
+            </p>
+          </div>
+
           <div className="card">
             <h3><FiBriefcase /> Job Recommendations</h3>
             {recommendations.jobs.length > 0 ? (
@@ -98,7 +112,7 @@ function Dashboard() {
               </ul>
             ) : (
               <p style={{ textAlign: 'center', padding: '20px' }}>
-                📄 Upload your CV or complete your profile to get personalized job recommendations
+                📄 Complete your profile to get personalized job recommendations
               </p>
             )}
           </div>
