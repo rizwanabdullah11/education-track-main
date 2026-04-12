@@ -129,17 +129,17 @@ export async function seedStaticData() {
   if (localStorage.getItem('seedVersion') === SEED_VERSION) return
 
   try {
-    // Fully wipe all stores to remove any old/duplicate data
+    // Wipe everything clean first
+    await asyncStorage.clearStore(STORES.USERS)
     await asyncStorage.clearStore(STORES.RESULTS)
     await asyncStorage.clearStore(STORES.ATTENDANCE)
-    await asyncStorage.clearStore(STORES.USERS)
 
     // Seed users
     for (const student of STATIC_STUDENTS) {
       await asyncStorage.add(STORES.USERS, student)
     }
 
-    // Seed results (no explicit id — autoIncrement)
+    // Seed results
     for (const result of ALL_RESULTS) {
       await asyncStorage.add(STORES.RESULTS, result)
     }
