@@ -125,28 +125,35 @@ const ALL_RESULTS = [
 ]
 
 export async function seedStaticData() {
-  const SEED_VERSION = 'v5'
+  const SEED_VERSION = 'v7'
   if (localStorage.getItem('seedVersion') === SEED_VERSION) return
 
   try {
-    // Seed users with explicit put (works if id slot is free)
+    // Fully wipe all stores to remove any old/duplicate data
+    await asyncStorage.clearStore(STORES.RESULTS)
+    await asyncStorage.clearStore(STORES.ATTENDANCE)
+    await asyncStorage.clearStore(STORES.USERS)
+
+    // Seed users
     for (const student of STATIC_STUDENTS) {
-      try {
-        await asyncStorage.update(STORES.USERS, student)
-      } catch {
-        try { await asyncStorage.add(STORES.USERS, student) } catch { /* already exists */ }
-      }
+      await asyncStorage.add(STORES.USERS, student)
     }
 
-    // Clear old results and re-seed using email as the link key
-    const existing = await asyncStorage.getAll(STORES.RESULTS)
-    for (const r of existing) {
-      if (r.studentEmail === 'amna@gmail.com' || r.studentEmail === 'ali@gmail.com') {
-        await asyncStorage.delete(STORES.RESULTS, r.id)
-      }
-    }
+    // Seed results (no explicit id — autoIncrement)
     for (const result of ALL_RESULTS) {
       await asyncStorage.add(STORES.RESULTS, result)
+    }
+
+    // Seed Ali's attendance only — Amna has none
+    const aliAttendance = [
+      { userEmail: 'ali@gmail.com', name: 'Ali Ahmed', status: 'present', date: '2026-04-01', timestamp: '2026-04-01T09:00:00.000Z' },
+      { userEmail: 'ali@gmail.com', name: 'Ali Ahmed', status: 'present', date: '2026-04-02', timestamp: '2026-04-02T09:00:00.000Z' },
+      { userEmail: 'ali@gmail.com', name: 'Ali Ahmed', status: 'absent',  date: '2026-04-03', timestamp: '2026-04-03T09:00:00.000Z' },
+      { userEmail: 'ali@gmail.com', name: 'Ali Ahmed', status: 'present', date: '2026-04-07', timestamp: '2026-04-07T09:00:00.000Z' },
+      { userEmail: 'ali@gmail.com', name: 'Ali Ahmed', status: 'present', date: '2026-04-08', timestamp: '2026-04-08T09:00:00.000Z' },
+    ]
+    for (const record of aliAttendance) {
+      await asyncStorage.add(STORES.ATTENDANCE, record)
     }
 
     localStorage.setItem('seedVersion', SEED_VERSION)

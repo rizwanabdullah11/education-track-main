@@ -141,6 +141,18 @@ export const asyncStorage = {
     })
   },
 
+  async clearStore(storeName) {
+    const database = await initDB()
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction([storeName], 'readwrite')
+      const store = transaction.objectStore(storeName)
+      const request = store.clear()
+      request.onsuccess = () => resolve()
+      request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
+    })
+  },
+
   async getByIndex(storeName, indexName, value) {
     const database = await initDB()
     return new Promise((resolve, reject) => {
