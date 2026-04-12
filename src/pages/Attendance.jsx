@@ -1,69 +1,103 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { FiCamera, FiCheckCircle } from 'react-icons/fi'
+import React, { useState, useEffect, useRef } from 'react'
+import { FiCheckCircle, FiCamera, FiUsers } from 'react-icons/fi'
+import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import { asyncStorage, STORES } from '../utils/asyncStorage'
 import { useAuthStore } from '../store/authStore'
 import './Attendance.css'
+import './AdminDashboard.css'
 
 function Attendance() {
-  const [capturing, setCapturing] = useState(false)
   const [result, setResult] = useState(null)
-  const [attendanceList, setAttendanceList] = useState([])
+  const [capturing, setCapturing] = useState(false)
+  const [students, setStudents] = useState([])
   const videoRef = useRef(null)
+  const canvasRef = useRef(null)
   const { user } = useAuthStore()
+  const isAdmin = user?.role === 'admin'
+  const navigate = useNavigate()
 
   useEffect(() => {
-    fetchAttendance()
-  }, [user?.id])
-
-  const fetchAttendance = async () => {
-    try {
-      const allAttendance = await asyncStorage.getAll(STORES.ATTENDANCE)
-      const ownAttendance = allAttendance
-        .filter((item) => item.userId === user?.id)
-        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-      setAttendanceList(ownAttendance)
-    } catch (err) {
-      console.error('Failed to fetch attendance list')
-    }
-  }
+    if (!isAdmin) return
+    asyncStorage.getAll(STORES.USERS)
+      .then(all => setStudents(all.filter(u => u.role === 'student')))
+      .catch(console.error)
+  }, [isAdmin])
 
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true })
-      videoRef.current.srcObject = stream
+      if (videoRef.current) videoRef.current.srcObject = stream
       setCapturing(true)
-    } catch (err) {
+    } catch {
       alert('Camera access denied')
     }
   }
 
-  const captureImage = async () => {
+  const stopCamera = () => {
+    videoRef.current?.srcObject?.getTracks().forEach(t => t.stop())
+    setCapturing(false)
+  }
+
+  const captureAndSubmitAttendance = async () => {
+    if (!videoRef.current || !canvasRef.current) return
     try {
-      // Mock face recognition
+      const video = videoRef.current
+      const canvas = canvasRef.current
+      canvas.width = video.videoWidth || 640
+      canvas.height = video.videoHeight || 480
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height)
       const record = {
+        userEmail: user?.email,
         userId: user?.id,
         name: user?.name,
         status: 'present',
         date: new Date().toISOString().split('T')[0],
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        imageData: canvas.toDataURL('image/jpeg')
       }
-
       await asyncStorage.add(STORES.ATTENDANCE, record)
       setResult(record)
       stopCamera()
-      fetchAttendance()
-    } catch (err) {
-      alert('Recognition failed')
+    } catch {
+      alert('Attendance submission failed')
     }
   }
 
-  const stopCamera = () => {
-    const stream = videoRef.current?.srcObject
-    stream?.getTracks().forEach(track => track.stop())
-    setCapturing(false)
+  // Admin — student list identical to Results admin view
+  if (isAdmin) {
+    return (
+      <div>
+        <Navbar />
+        <div className="container">
+          <h1>Attendance Management</h1>
+          <div className="admin-section" style={{ marginTop: '30px' }}>
+            <h2><FiUsers /> Select Student to View Attendance</h2>
+            <div className="card">
+              {students.length > 0 ? (
+                <div className="student-grid">
+                  {students.map(student => (
+                    <button
+                      key={student.id}
+                      className="student-box"
+                      onClick={() => navigate(`/admin/attendance/${student.id}`)}
+                    >
+                      <strong>{student.rollNumber || 'No Roll Number'}</strong>
+                      <span>{student.name}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ color: 'var(--text-secondary)' }}>No students found.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
   }
 
+  // Student view
   return (
     <div>
       <Navbar />
@@ -71,9 +105,10 @@ function Attendance() {
         <h1>Mark Attendance</h1>
         <div className="card camera-card">
           <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>
-            📸 Use your camera to mark attendance with face recognition
+            Use live camera capture to submit attendance.
           </p>
-          <video ref={videoRef} autoPlay />
+          <video ref={videoRef} autoPlay playsInline style={{ width: '100%', maxWidth: '420px', borderRadius: '12px' }} />
+          <canvas ref={canvasRef} style={{ display: 'none' }} />
           <div className="camera-controls">
             {!capturing ? (
               <button onClick={startCamera} className="btn btn-primary">
@@ -81,7 +116,7 @@ function Attendance() {
               </button>
             ) : (
               <>
-                <button onClick={captureImage} className="btn btn-primary">
+                <button onClick={captureAndSubmitAttendance} className="btn btn-primary">
                   <FiCheckCircle /> Capture & Mark Present
                 </button>
                 <button onClick={stopCamera} className="btn">Cancel</button>
@@ -89,39 +124,15 @@ function Attendance() {
             )}
           </div>
         </div>
-
         {result && (
           <div className="attendance-result">
-            <div className="attendance-icon">
-              <FiCheckCircle />
-            </div>
+            <div className="attendance-icon"><FiCheckCircle /></div>
             <h3>Attendance Marked Successfully!</h3>
             <p><strong>Name:</strong> {result.name}</p>
             <p><strong>Status:</strong> {result.status}</p>
             <p><strong>Date:</strong> {result.date}</p>
           </div>
         )}
-
-        <div className="card" style={{ marginTop: '24px' }}>
-          <h3>Your Attendance Records</h3>
-          {attendanceList.length > 0 ? (
-            <div className="attendance-list">
-              {attendanceList.map((record) => (
-                <div key={record.id} className="attendance-item">
-                  <div>
-                    <strong>{record.date}</strong>
-                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                      {new Date(record.timestamp).toLocaleString()}
-                    </div>
-                  </div>
-                  <span className="user-badge">{record.status}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p>No attendance records yet.</p>
-          )}
-        </div>
       </div>
     </div>
   )

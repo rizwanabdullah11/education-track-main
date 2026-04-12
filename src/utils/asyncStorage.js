@@ -1,6 +1,6 @@
 // IndexedDB wrapper for async storage
 const DB_NAME = 'FutureTrackDB'
-const DB_VERSION = 2
+const DB_VERSION = 4
 
 const STORES = {
   USERS: 'users',
@@ -8,7 +8,8 @@ const STORES = {
   ATTENDANCE: 'attendance',
   RECOMMENDATIONS: 'recommendations',
   DEPARTMENTS: 'departments',
-  COURSES: 'courses'
+  COURSES: 'courses',
+  RESULTS: 'results'
 }
 
 let db = null
@@ -31,10 +32,11 @@ const initDB = () => {
     request.onupgradeneeded = (event) => {
       const database = event.target.result
 
-      // Create object stores
+      // Only create USERS store if it doesn't exist — never delete it (that would erase all accounts)
       if (!database.objectStoreNames.contains(STORES.USERS)) {
         const userStore = database.createObjectStore(STORES.USERS, { keyPath: 'id', autoIncrement: true })
         userStore.createIndex('email', 'email', { unique: true })
+        userStore.createIndex('username', 'username', { unique: true })
       }
 
       if (!database.objectStoreNames.contains(STORES.PROFILES)) {
@@ -58,6 +60,11 @@ const initDB = () => {
         const courseStore = database.createObjectStore(STORES.COURSES, { keyPath: 'id', autoIncrement: true })
         courseStore.createIndex('departmentId', 'departmentId', { unique: false })
       }
+
+      if (!database.objectStoreNames.contains(STORES.RESULTS)) {
+        const resultsStore = database.createObjectStore(STORES.RESULTS, { keyPath: 'id', autoIncrement: true })
+        resultsStore.createIndex('studentId', 'studentId', { unique: false })
+      }
     }
   })
 }
@@ -72,7 +79,12 @@ export const asyncStorage = {
       const request = store.add(data)
 
       request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
+      request.onerror = (e) => {
+        e.preventDefault()
+        reject(request.error)
+      }
+      transaction.onerror = () => reject(transaction.error)
+      transaction.onabort = () => reject(transaction.error || new Error('Transaction aborted'))
     })
   },
 
@@ -85,6 +97,7 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
     })
   },
 
@@ -97,6 +110,7 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
     })
   },
 
@@ -109,6 +123,8 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
+      transaction.onabort = () => reject(transaction.error || new Error('Transaction aborted'))
     })
   },
 
@@ -121,6 +137,19 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve()
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
+    })
+  },
+
+  async clearStore(storeName) {
+    const database = await initDB()
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction([storeName], 'readwrite')
+      const store = transaction.objectStore(storeName)
+      const request = store.clear()
+      request.onsuccess = () => resolve()
+      request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
     })
   },
 
@@ -134,6 +163,7 @@ export const asyncStorage = {
 
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
+      transaction.onerror = () => reject(transaction.error)
     })
   }
 }
