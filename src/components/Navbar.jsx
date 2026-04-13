@@ -26,7 +26,6 @@ function Navbar() {
         <Link to="/assignments"><FiClipboard /> Assignments</Link>
         <Link to="/attendance"><FiCalendar /> Attendance</Link>
         {user?.role === 'admin' && <Link to="/admin">Admin</Link>}
-        <Link to="/settings"><FiSettings /> Settings</Link>
         <button onClick={toggleTheme} className="theme-toggle">
           {theme === 'light' ? <FiMoon /> : <FiSun />}
         </button>
