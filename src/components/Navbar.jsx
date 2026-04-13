@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FiHome, FiUser, FiCalendar, FiSettings, FiLogOut, FiSun, FiMoon, FiBook, FiAward } from 'react-icons/fi'
+import { FiHome, FiUser, FiCalendar, FiSettings, FiLogOut, FiSun, FiMoon, FiBook, FiAward, FiClipboard } from 'react-icons/fi'
 import { useAuthStore } from '../store/authStore'
 import { useThemeStore } from '../store/themeStore'
 import './Navbar.css'
@@ -23,6 +23,7 @@ function Navbar() {
         <Link to="/profile"><FiUser /> Profile</Link>
         <Link to="/courses"><FiBook /> Courses</Link>
         <Link to="/results"><FiAward /> Results</Link>
+        <Link to="/assignments"><FiClipboard /> Assignments</Link>
         <Link to="/attendance"><FiCalendar /> Attendance</Link>
         {user?.role === 'admin' && <Link to="/admin">Admin</Link>}
         <Link to="/settings"><FiSettings /> Settings</Link>

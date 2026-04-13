@@ -13,6 +13,8 @@ import AttendanceDetails from './pages/AttendanceDetails'
 import Courses from './pages/Courses'
 import Results from './pages/Results'
 import ResultDetails from './pages/ResultDetails'
+import Assignments from './pages/Assignments'
+import AssignmentDetail from './pages/AssignmentDetail'
 
 function App() {
   const { user } = useAuthStore()
@@ -29,6 +31,8 @@ function App() {
         <Route path="/courses" element={user ? <Courses /> : <Navigate to="/login" />} />
         <Route path="/results" element={user ? <Results /> : <Navigate to="/login" />} />
         <Route path="/results/:studentId" element={isAdmin ? <ResultDetails /> : <Navigate to="/dashboard" />} />
+        <Route path="/assignments" element={user ? <Assignments /> : <Navigate to="/login" />} />
+        <Route path="/assignments/:id" element={user ? <AssignmentDetail /> : <Navigate to="/login" />} />
         <Route path="/attendance-details" element={user ? <AttendanceDetails /> : <Navigate to="/login" />} />
         <Route path="/admin" element={isAdmin ? <AdminDashboard /> : <Navigate to="/dashboard" />} />
         <Route path="/admin/attendance/:studentId" element={isAdmin ? <AdminAttendanceDetail /> : <Navigate to="/dashboard" />} />
