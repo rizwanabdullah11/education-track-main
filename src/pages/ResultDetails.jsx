@@ -1,52 +1,32 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
-import { asyncStorage, STORES } from '../utils/asyncStorage'
+import { USERS, RESULTS } from '../utils/staticData'
 import { FiAward } from 'react-icons/fi'
 import './Results.css'
 
 function ResultDetails() {
   const { studentId } = useParams()
   const navigate = useNavigate()
-  const [student, setStudent] = useState(null)
-  const [results, setResults] = useState([])
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const allUsers = await asyncStorage.getAll(STORES.USERS)
-      const found = allUsers.find(u => u.id == studentId)
-      setStudent(found)
-
-      const allResults = await asyncStorage.getAll(STORES.RESULTS)
-      setResults(allResults.filter(r => r.studentEmail === found?.email).sort((a, b) => a.semester - b.semester))
-    }
-    fetchData()
-  }, [studentId])
+  const student = USERS.find(u => u.id === Number(studentId))
+  const results = RESULTS
+    .filter(r => r.studentEmail === student?.email)
+    .sort((a, b) => a.semester - b.semester)
 
   if (!student) {
-    return (
-      <div>
-        <Navbar />
-        <div className="container"><p>Loading student details...</p></div>
-      </div>
-    )
+    return <div><Navbar /><div className="container"><p>Student not found.</p></div></div>
   }
 
   return (
     <div>
       <Navbar />
       <div className="container">
-        <button
-          className="btn"
-          onClick={() => navigate(-1)}
-          style={{ marginBottom: '20px', padding: '8px 16px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '8px', cursor: 'pointer' }}
-        >
-          &larr; Back to List
+        <button className="btn" onClick={() => navigate(-1)} style={{ marginBottom: '20px', padding: '8px 16px', background: 'var(--bg-secondary)', border: '1px solid var(--border-color)', borderRadius: '8px', cursor: 'pointer' }}>
+          &larr; Back
         </button>
         <h1>Academic Results: {student.name} ({student.rollNumber})</h1>
-        <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>
-          {student.department} &mdash; Semester {student.semester}
-        </p>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>{student.department} — Semester {student.semester}</p>
 
         {results.length > 0 ? (
           <div className="results-semesters-grid">
@@ -61,30 +41,16 @@ function ResultDetails() {
                 </h3>
                 <table className="results-table">
                   <thead>
-                    <tr>
-                      <th>Course Code</th>
-                      <th>Course Name</th>
-                      <th>Cr. Hr</th>
-                      <th>Marks</th>
-                      <th>Grade</th>
-                    </tr>
+                    <tr><th>Course Code</th><th>Course Name</th><th>Cr. Hr</th><th>Marks</th><th>Grade</th></tr>
                   </thead>
                   <tbody>
-                    {result.courses.map((course, idx) => (
-                      <tr key={idx}>
-                        <td><strong>{course.code}</strong></td>
-                        <td>{course.name}</td>
-                        <td>{course.credits}</td>
-                        <td style={{ color: 'var(--text-secondary)' }}>{course.marks}/100</td>
-                        <td>
-                          <strong style={{
-                            color: course.grade.startsWith('A') ? '#22c55e'
-                              : course.grade.startsWith('B') ? 'var(--primary-color)'
-                              : '#f59e0b'
-                          }}>
-                            {course.grade}
-                          </strong>
-                        </td>
+                    {result.courses.map((c, i) => (
+                      <tr key={i}>
+                        <td><strong>{c.code}</strong></td>
+                        <td>{c.name}</td>
+                        <td>{c.credits}</td>
+                        <td style={{ color: 'var(--text-secondary)' }}>{c.marks}/100</td>
+                        <td><strong style={{ color: c.grade.startsWith('A') ? '#22c55e' : c.grade.startsWith('B') ? 'var(--primary-color)' : '#f59e0b' }}>{c.grade}</strong></td>
                       </tr>
                     ))}
                   </tbody>

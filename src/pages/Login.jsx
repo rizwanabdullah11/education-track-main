@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FiMail, FiLock } from 'react-icons/fi'
 import { useAuthStore } from '../store/authStore'
-import { asyncStorage, STORES } from '../utils/asyncStorage'
+import { USERS } from '../utils/staticData'
 import './Auth.css'
 
 function Login() {
@@ -12,30 +12,21 @@ function Login() {
   const { login } = useAuthStore()
   const navigate = useNavigate()
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault()
-    try {
-      const user = await asyncStorage.getByIndex(STORES.USERS, 'email', email)
-      
-      if (!user || user.password !== password) {
-        setError('Invalid credentials')
-        return
-      }
-
-      login({
-        id: user.id,
-        username: user.username || '',
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        department: user.department || '',
-        rollNumber: user.rollNumber || '',
-        semester: user.semester || 1
-      })
-      navigate('/dashboard')
-    } catch (err) {
-      setError('Login failed')
-    }
+    const user = USERS.find(u => u.email === email && u.password === password)
+    if (!user) { setError('Invalid credentials'); return }
+    login({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      username: user.username || '',
+      role: user.role,
+      department: user.department || '',
+      rollNumber: user.rollNumber || '',
+      semester: user.semester || 1,
+    })
+    navigate('/dashboard')
   }
 
   return (
@@ -46,23 +37,11 @@ function Login() {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label><FiMail /> Email</label>
-            <input 
-              type="email" 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              placeholder="Enter your email address"
-              required 
-            />
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your email address" required />
           </div>
           <div className="form-group">
             <label><FiLock /> Password</label>
-            <input 
-              type="password" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              placeholder="Enter your password"
-              required 
-            />
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" required />
           </div>
           <button type="submit" className="btn btn-primary">Login</button>
         </form>

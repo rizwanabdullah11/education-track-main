@@ -16,6 +16,7 @@ import ResultDetails from './pages/ResultDetails'
 
 function App() {
   const { user } = useAuthStore()
+  const isAdmin = user?.role === 'admin'
 
   return (
     <BrowserRouter>
@@ -27,10 +28,10 @@ function App() {
         <Route path="/attendance" element={user ? <Attendance /> : <Navigate to="/login" />} />
         <Route path="/courses" element={user ? <Courses /> : <Navigate to="/login" />} />
         <Route path="/results" element={user ? <Results /> : <Navigate to="/login" />} />
-        <Route path="/results/:studentId" element={user?.role === 'admin' ? <ResultDetails /> : <Navigate to="/dashboard" />} />
+        <Route path="/results/:studentId" element={isAdmin ? <ResultDetails /> : <Navigate to="/dashboard" />} />
         <Route path="/attendance-details" element={user ? <AttendanceDetails /> : <Navigate to="/login" />} />
-        <Route path="/admin" element={user?.role === 'admin' ? <AdminDashboard /> : <Navigate to="/dashboard" />} />
-        <Route path="/admin/attendance/:studentId" element={user?.role === 'admin' ? <AdminAttendanceDetail /> : <Navigate to="/dashboard" />} />
+        <Route path="/admin" element={isAdmin ? <AdminDashboard /> : <Navigate to="/dashboard" />} />
+        <Route path="/admin/attendance/:studentId" element={isAdmin ? <AdminAttendanceDetail /> : <Navigate to="/dashboard" />} />
         <Route path="/settings" element={user ? <Settings /> : <Navigate to="/login" />} />
         <Route path="/" element={<Navigate to="/dashboard" />} />
       </Routes>
